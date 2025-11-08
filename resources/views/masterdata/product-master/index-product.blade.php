@@ -62,7 +62,8 @@
                         'type' => 'Type',
                         'information' => 'Information',
                         'qty' => 'Qty',
-                        'producer' => 'Producer'
+                        'producer' => 'Producer',
+                        'supplier' => 'Supplier Name'
                         ] as $column => $label)
                         <th class="px-4 py-2 text-left border border-gray-200">
                             <a href="{{ route('product-index', array_merge(request()->query(), [
@@ -113,6 +114,7 @@
                         <td class="px-4 py-2 border border-gray-200">{{ $item->information }}</td>
                         <td class="px-4 py-2 border border-gray-200">{{ $item->qty }}</td>
                         <td class="px-4 py-2 border border-gray-200">{{ $item->producer }}</td>
+                        <td class="px-4 py-2 border border-gray-200">{{ $item->supplier->supplier_name ?? '-' }}</td>
                         <td class="px-4 py-2 border border-gray-200">
                             <a href="{{ route('product-edit', $item->id) }}"
                                 class="px-2 text-blue-600 hover:text-blue-800">Edit</a>

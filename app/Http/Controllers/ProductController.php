@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\Supplier; //tambahin ini, karena ada suppliers
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Http\Request;
 use App\Exports\ProductsExport;
@@ -16,7 +17,8 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         //Membuat query builder baru untuk model Product
-        $query = Product::query();
+        // $query = Product::query();
+        $query = Product::with('supplier');
         // Cek apakah ada parameter 'search' di request
         if ($request->has('search') && $request->search != '') {
             // Melakukan pencarian berdasarkan nama produk atau informasi
@@ -33,7 +35,7 @@ class ProductController extends Controller
         $sortBy = $request->get('sort_by', 'id');
         $sortOrder = $request->get('sort_order', 'asc');
 
-        $allowedSorts = ['id', 'product_name', 'unit', 'type', 'information', 'qty', 'producer'];
+        $allowedSorts = ['id', 'product_name', 'unit', 'type', 'information', 'qty', 'producer', 'supplier_id'];
         if (!in_array($sortBy, $allowedSorts)) {
             $sortBy = 'id';
         }
@@ -42,6 +44,7 @@ class ProductController extends Controller
 
         $data = $query->paginate(2)->appends($request->query());
         return view("masterdata.product-master.index-product", compact('data'));
+        // return $data;
 
         // // $data = Product::all();
         // $data = Product::paginate(2);
@@ -54,7 +57,8 @@ class ProductController extends Controller
      */
     public function create()
     {
-        return view("masterdata.product-master.create-product");
+        $suppliers = Supplier::all();
+        return view("masterdata.product-master.create-product", compact('suppliers')); //ganti jd suppliers, sebelumnya data
     }
 
     /**
@@ -69,6 +73,7 @@ class ProductController extends Controller
             'information' => 'nullable|string',
             'qty' => 'required|integer',
             'producer' => 'required|string|max:255',
+            'supplier_id' => 'required|exists:suppliers,id',
         ]);
 
         // Simpan data ke database
@@ -111,7 +116,8 @@ class ProductController extends Controller
     public function edit(string $id)
     {
         $product = Product::findOrFail($id);
-        return view('masterdata.product-master.edit-product', compact('product'));
+        $suppliers = Supplier::all();
+        return view('masterdata.product-master.edit-product', compact('product', 'suppliers'));
     }
 
     /**
